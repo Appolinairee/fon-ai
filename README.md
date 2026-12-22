@@ -1,4 +1,4 @@
-# Fonverse
+# Fon-ai
 
 Suite d'outils et de modèles pour le **fongbe (fon)** — langue du Bénin — et le **français** : traduction texte, reconnaissance vocale, et assistant vocal complet (audio fon → réponse audio français).
 
@@ -39,7 +39,7 @@ Latences typiques à chaud : ASR ~6-17s · MT ~0.3s · LLM ~15-25s (streamé) ·
 ## Structure
 
 ```
-fonverse/
+fon-ai/
 ├── translator/          # traduction texte + curation + fine-tune
 │   ├── webapp/          #   app Flask + modèles
 │   ├── curate.py        #   collecte/filtrage corpus
