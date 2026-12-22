@@ -1,0 +1,13 @@
+{
+  "id": "appolinaireadande/fongbe-nllb-ft",
+  "title": "fongbe-nllb-ft",
+  "code_file": "finetune_nllb.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["appolinaireadande/fongbe-mt-train"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

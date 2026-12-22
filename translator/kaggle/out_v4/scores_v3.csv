@@ -1,0 +1,12 @@
+model,n,bleu,chrf,sec,error
+masakhane/mbart50_fon_fr_news,997.0,0.08,17.64,286.0,
+masakhane/afribyt5_fon_fr_news,997.0,2.5,19.59,270.0,
+masakhane/mt5_fon_fr_news,997.0,1.71,17.97,292.0,
+masakhane/byt5_fon_fr_news,997.0,1.79,17.88,270.0,
+Zelyanoth/traduction_fon_french,,,,,"Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported"
+Zelyanoth/my_fon_translation_model,,,,,"Zelyanoth/my_fon_translation_model is not a local folder and is not a valid model identifier listed on 'https://huggingface.co/models'
+If this is a private repository, make sure to pass a token having"
+Leonel-Maia/nllb_fon_fr,997.0,10.06,33.19,161.0,
+finanfa-tech/nllb-fr-fon-v1,,,,,Unrecognized model in finanfa-tech/nllb-fr-fon-v1. Should have a `model_type` key in its config.json.
+nelaw/nllb-fongbe-french-translation,,,,,"nelaw/nllb-fongbe-french-translation is not a local folder and is not a valid model identifier listed on 'https://huggingface.co/models'
+If this is a private repository, make sure to pass a token havi"

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fon Voice Studio</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #131722; --panel2: #1a2030; --line: #262e40;
+    --txt: #e8ecf4; --mut: #8b95ad; --acc: #6d8dff; --acc2: #43d9a3;
+    --ok: #43d9a3; --warn: #ffb454; --bad: #ff6b6b; --del: #5a2f35;
+    --fon: #43d9a3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1b2540 0%, var(--bg) 55%);
+    color: var(--txt); margin: 0; min-height: 100vh; padding: 2rem 1rem;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.5rem; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--acc), #8b7bff); color: #fff;
+    box-shadow: 0 8px 20px rgba(109,141,255,.3);
+  }
+  .logo svg { width: 24px; height: 24px; }
+  h1 { font-size: 1.4rem; margin: 0; letter-spacing: -.02em; }
+  .sub { color: var(--mut); font-size: .82rem; margin-top: .15rem; }
+  .card {
+    background: linear-gradient(180deg, var(--panel), #10141d);
+    border: 1px solid var(--line); border-radius: 18px; padding: 1.3rem;
+    margin-bottom: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  button {
+    font: inherit; color: var(--txt); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 12px; padding: .55rem 1rem;
+    display: inline-flex; align-items: center; gap: .45rem; cursor: pointer;
+    transition: transform .08s, border-color .15s, background .15s;
+  }
+  button:hover { border-color: var(--acc); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  button svg { width: 17px; height: 17px; }
+  .btn-primary { background: linear-gradient(135deg, var(--acc), #7c6cf5); color: #fff; border: 0; font-weight: 600; }
+  .btn-primary:hover { box-shadow: 0 6px 16px rgba(109,141,255,.4); }
+  .btn-mic { background: linear-gradient(135deg, #0e9f6e, #34c98a); color: #fff; border: 0; font-weight: 600; padding: .8rem 1.4rem; font-size: 1rem; }
+  .btn-mic.rec { background: linear-gradient(135deg, #e02424, #ff8a8a); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(255,107,107,.18); } }
+  .btn-ghost svg { color: var(--mut); }
+  .drop {
+    margin-top: .9rem; border: 1.5px dashed var(--line); border-radius: 14px;
+    padding: 1.4rem; text-align: center; color: var(--mut); cursor: pointer; transition: .15s;
+    background: rgba(109,141,255,.03);
+  }
+  .drop.over, .drop:hover { border-color: var(--acc); color: var(--txt); background: rgba(109,141,255,.08); }
+  .drop .big { font-weight: 600; color: var(--txt); display: inline-flex; align-items: center; gap: .4rem; }
+  .drop svg { width: 20px; height: 20px; color: var(--acc); }
+  .drop input { display: none; }
+  audio { width: 100%; margin-top: .9rem; height: 40px; }
+  .meta { color: var(--mut); font-size: .8rem; margin-top: .7rem; display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .meta b { color: var(--txt); font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: .3rem; background: rgba(109,141,255,.12); color: var(--acc); border-radius: 8px; padding: .15rem .5rem; font-size: .78rem; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line);
+          border-top-color: var(--acc); border-radius: 50%; animation: rot .8s linear infinite;
+          vertical-align: -2px; margin-right: .4rem; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  .samples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+  .file-chip { margin-top: .7rem; display: inline-flex; align-items: center; gap: .4rem;
+               background: rgba(109,141,255,.12); color: var(--acc); border-radius: 10px; padding: .35rem .7rem; font-size: .85rem; }
+  .file-chip svg { width: 15px; height: 15px; }
+  .file-chip button { border: 0; background: none; padding: 0; color: var(--acc); }
+  .file-chip button svg { width: 14px; height: 14px; }
+
+  /* ---- stepper pipeline ---- */
+  .steps { margin-top: 1rem; display: flex; flex-direction: column; gap: .45rem; }
+  .step {
+    display: flex; align-items: center; gap: .7rem;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
+    padding: .6rem .85rem; font-size: .9rem;
+  }
+  .step .st-ico { width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
+  .step .st-ico svg { width: 18px; height: 18px; }
+  .step .st-name { font-weight: 600; min-width: 3.2rem; }
+  .step .st-desc { color: var(--mut); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .step .st-time { color: var(--mut); font-variant-numeric: tabular-nums; font-size: .82rem; min-width: 4.2rem; text-align: right; }
+  .step.idle .st-ico { color: var(--mut); }
+  .step.run { border-color: var(--acc); }
+  .step.run .st-ico { color: var(--acc); }
+  .step.ok .st-ico { color: var(--ok); }
+  .step.err { border-color: rgba(255,107,107,.4); }
+  .step.err .st-ico { color: var(--bad); }
+  .step.skip .st-ico { color: var(--mut); }
+
+  /* ---- résultats ---- */
+  .res-grid { display: grid; gap: .8rem; margin-top: 1rem; }
+  .res-box { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: .9rem; }
+  .res-box .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); margin-bottom: .45rem; display: flex; align-items: center; gap: .4rem; }
+  .res-box .lbl svg { width: 14px; height: 14px; }
+  .res-box .txt { font-size: 1.05rem; line-height: 1.6; white-space: pre-wrap; }
+  .res-box.fon .txt { color: var(--fon); }
+  .copybtn { margin-left: auto; border: 0; background: none; padding: .15rem; color: var(--mut); cursor: pointer; }
+  .copybtn:hover { color: var(--acc); }
+  .copybtn svg { width: 14px; height: 14px; }
+  #total { color: var(--mut); font-size: .8rem; margin-top: .8rem; }
+  #status { color: var(--mut); font-size: .85rem; }
+
+  /* ---- modes ---- */
+  .modes { margin-left: auto; display: inline-flex; background: var(--panel2);
+           border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
+  .modes button { border: 0; background: none; padding: .4rem .9rem; border-radius: 9px;
+                  color: var(--mut); font-size: .85rem; }
+  .modes button.on { background: var(--acc); color: #fff; }
+  #ustatus { text-align: center; font-size: 1.05rem; color: var(--txt); margin-top: 1rem; min-height: 1.6em; }
+  #ustatus .sub { display: block; font-size: .8rem; color: var(--mut); margin-top: .3rem; }
+  body.user .tech { display: none !important; }
+  body.dev .simple-only { display: none !important; }
+  body.user .card:first-of-type { border-color: rgba(109,141,255,.35); }
+  .btn-mic.big { padding: 1.1rem 2.2rem; font-size: 1.15rem; border-radius: 18px; }
+</style>
+</head>
+<body class="dev">
+<div class="wrap">
+  <header>
+    <div class="logo"><i data-icon="voice-cricle"></i></div>
+    <div>
+      <h1>Fon Voice Studio</h1>
+      <div class="sub">audio fongbe → transcription → français → réponse parlée · pipeline ASR → MT → LLM → TTS</div>
+    </div>
+    <div class="modes">
+      <button id="modeUser">Conversation</button>
+      <button id="modeDev" class="on">Développeur</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="row" style="justify-content:center">
+      <button class="btn-mic big" id="mic"><i data-icon="microphone"></i><span id="miclabel">Parler</span></button>
+      <span id="recTimer" class="chip hidden"></span>
+    </div>
+
+    <!-- mode conversation : statut vocal épuré -->
+    <div id="ustatus" class="simple-only">Appuyez sur le micro pour parler en fongbe.
+      <span class="sub">Vous entendrez la réponse directement en français.</span>
+    </div>
+
+    <div class="tech">
+    <div class="drop" id="drop">
+      <div class="big"><i data-icon="document-upload"></i> Glisse un audio ici ou clique pour choisir</div>
+      <div style="font-size:.8rem;margin-top:.35rem">wav · mp3 · ogg · m4a · webm — ou utilise le micro</div>
+      <input type="file" id="up" accept="audio/*">
+    </div>
+    <div id="filechip" class="hidden file-chip"><i data-icon="document-upload"></i><span id="fname"></span><button id="clear"><i data-icon="stop"></i></button></div>
+
+    <div class="samples" id="samples"></div>
+    <div class="row" style="margin-top:.9rem">
+      <span id="status"></span>
+    </div>
+    </div>
+  </div>
+
+  <!-- pipeline live -->
+  <div class="card hidden tech" id="pipecard">
+    <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:.6rem">Pipeline — temps réel</div>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <!-- résultats -->
+  <div class="card hidden tech" id="result">
+    <div class="res-grid">
+      <div class="res-box fon">
+        <div class="lbl"><i data-icon="microphone"></i> Fongbe — transcription <button class="copybtn" data-copy="fon"><i data-icon="copy"></i></button></div>
+        <div class="txt" id="fon"></div>
+      </div>
+      <div class="res-box">
+        <div class="lbl"><i data-icon="activity"></i> Français — traduction <button class="copybtn" data-copy="fr"><i data-icon="copy"></i></button></div>
+        <div class="txt" id="fr"></div>
+      </div>
+      <div class="res-box">
+        <div class="lbl"><i data-icon="voice-cricle"></i> Réponse parlée <button class="copybtn" data-copy="ans"><i data-icon="copy"></i></button></div>
+        <div class="txt" id="ans"></div>
+        <audio id="player" controls></audio>
+      </div>
+    </div>
+    <div id="total"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STAGES = [
+  {key:'asr', name:'ASR', desc:'Reconnaissance vocale fongbe (w1-aug ONNX + KenLM)'},
+  {key:'mt',  name:'MT',  desc:'Traduction fon → français (Google + fallback NLLB)'},
+  {key:'llm', name:'LLM', desc:'Réponse en français (DeepSeek)'},
+  {key:'tts', name:'TTS', desc:'Synthèse vocale française (Kokoro)'},
+];
+let pendingFile = null, rec = null, chunks = [], stream = null, recStart = 0, recTimer = null;
+
+// ---------- modes conversation / développeur ----------
+function setMode(m) {
+  document.body.className = m === 'user' ? 'user' : 'dev';
+  $('modeUser').classList.toggle('on', m === 'user');
+  $('modeDev').classList.toggle('on', m !== 'user');
+  localStorage.setItem('fv-mode', m === 'user' ? 'user' : 'dev');
+  if (m === 'user') ustatus('idle');
+}
+$('modeUser').onclick = () => setMode('user');
+$('modeDev').onclick = () => setMode('dev');
+
+const USTATUS = {
+  idle:  ['Appuyez sur le micro pour parler en fongbe.', 'Vous entendrez la réponse directement en français.'],
+  rec:   ['Je vous écoute…', ''],
+  think: ['Je réfléchis…', ''],
+  speak: ['Je vous réponds…', ''],
+  done:  ['C\'est tout ?', 'Appuyez à nouveau pour continuer la conversation.'],
+  err:   ['Oups, quelque chose n\'a pas marché.', ''],
+};
+function ustatus(kind, sub) {
+  const [main, s] = USTATUS[kind] || USTATUS.idle;
+  $('ustatus').innerHTML = main + (sub ? ` — ${sub}` : '') +
+    `<span class="sub">${s || ''}</span>`;
+}
+function userStepStatus(stage, status) {
+  if (document.body.className !== 'user') return;
+  if (status === 'start' && stage === 'asr') ustatus('rec');
+  else if (status === 'done' && stage === 'asr') ustatus('think', 'traduction…');
+  else if (status === 'done' && stage === 'mt') ustatus('think', 'rédaction…');
+  else if (status === 'delta' || (status === 'start' && stage === 'llm')) ustatus('think', 'rédaction…');
+  else if (status === 'start' && stage === 'tts') ustatus('speak');
+  else if (status === 'chunk') ustatus('speak');
+  else if (status === 'error') ustatus('err', stage);
+}
+setMode(localStorage.getItem('fv-mode') || 'dev');
+
+// icônes
+document.querySelectorAll('i[data-icon]').forEach(async el => {
+  const r = await fetch('/icons/' + el.dataset.icon + '.svg');
+  el.innerHTML = await r.text();
+  const svg = el.querySelector('svg');
+  if (svg) { svg.setAttribute('width','100%'); svg.setAttribute('height','100%'); }
+});
+
+// ---------- stepper ----------
+function resetSteps() {
+  $('steps').innerHTML = STAGES.map(s => `
+    <div class="step idle" id="st-${s.key}">
+      <div class="st-ico"><i data-icon="timer"></i></div>
+      <div class="st-name">${s.name}</div>
+      <div class="st-desc">${s.desc}</div>
+      <div class="st-time"></div>
+    </div>`).join('');
+  document.querySelectorAll('#steps i[data-icon]').forEach(async el => {
+    const r = await fetch('/icons/' + el.dataset.icon + '.svg'); el.innerHTML = await r.text();
+  });
+}
+function setStep(key, cls, desc, time) {
+  const el = $('st-' + key); if (!el) return;
+  el.className = 'step ' + cls;
+  if (desc !== undefined) el.querySelector('.st-desc').textContent = desc;
+  if (time !== undefined) el.querySelector('.st-time').textContent = time;
+}
+function stepIcon(key, icon) {
+  const el = $('st-' + key); if (!el) return;
+  fetch('/icons/' + icon + '.svg').then(r => r.text()).then(t => {
+    el.querySelector('.st-ico').innerHTML = t;
+    const svg = el.querySelector('.st-ico svg');
+    if (svg) { svg.setAttribute('width','18px'); svg.setAttribute('height','18px'); }
+  });
+}
+// horloge live sur l'étape en cours
+let tick = null;
+function startTick() {
+  const t0 = Date.now();
+  tick = setInterval(() => {
+    document.querySelectorAll('.step.run .st-time').forEach(el => {
+      el.textContent = ((Date.now() - t0) / 1000).toFixed(1) + 's…';
+    });
+  }, 100);
+}
+function stopTick() { clearInterval(tick); tick = null; }
+
+// ---------- session conversationnelle ----------
+const sessionId = localStorage.getItem('fv-session') ||
+  (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+localStorage.setItem('fv-session', sessionId);
+
+// ---------- enregistrement micro → WAV 16k (côté client) ----------
+let vadCtx = null, vadAnalyser = null, vadData = null, vadTimer = null;
+let heardSpeech = false, lastSpeechAt = 0;
+
+function startRec() {
+  return navigator.mediaDevices.getUserMedia({audio: {sampleRate: 16000, channelCount: 1}})
+    .then(s => {
+      stream = s;
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+      rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+      chunks = [];
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = onRecStop;
+      rec.start();
+      recStart = Date.now();
+      heardSpeech = false; lastSpeechAt = Date.now();
+      recTimer = setInterval(() => {
+        $('recTimer').classList.remove('hidden');
+        $('recTimer').textContent = ((Date.now() - recStart)/1000).toFixed(1) + 's';
+      }, 100);
+      startVAD(s);
+      $('mic').classList.add('rec'); $('miclabel').textContent = 'Stop';
+      $('status').textContent = ' enregistrement…';
+      if (document.body.className === 'user') ustatus('rec');
+    });
+}
+
+// VAD par énergie (RMS) : stop auto après ~1,4 s de silence post-parole
+function startVAD(s) {
+  try {
+    vadCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = vadCtx.createMediaStreamSource(s);
+    vadAnalyser = vadCtx.createAnalyser();
+    vadAnalyser.fftSize = 512;
+    src.connect(vadAnalyser);
+    vadData = new Uint8Array(vadAnalyser.fftSize);
+    vadTimer = setInterval(() => {
+      if (!rec || rec.state !== 'recording') return;
+      vadAnalyser.getByteTimeDomainData(vadData);
+      let sum = 0;
+      for (let i = 0; i < vadData.length; i++) {
+        const v = (vadData[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / vadData.length);
+      const elapsed = Date.now() - recStart;
+      if (rms > 0.015) { heardSpeech = true; lastSpeechAt = Date.now(); }
+      else if (heardSpeech && Date.now() - lastSpeechAt > 1400) stopRec();
+      // rien dit depuis 8 s → stop ; plafond 60 s quoi qu'il arrive
+      else if (!heardSpeech && elapsed > 8000) stopRec();
+      if (elapsed > 60000) stopRec();
+    }, 120);
+  } catch(e) { /* VAD indisponible : stop manuel */ }
+}
+function stopVAD() {
+  clearInterval(vadTimer);
+  if (vadCtx) { try { vadCtx.close(); } catch(e){} vadCtx = null; }
+}
+
+function stopRec() {
+  if (rec && rec.state === 'recording') rec.stop();
+}
+
+async function onRecStop() {
+  stream.getTracks().forEach(t => t.stop());
+  stopVAD();
+  clearInterval(recTimer);
+  $('recTimer').classList.add('hidden');
+  $('mic').classList.remove('rec'); $('miclabel').textContent = 'Parler';
+  if (document.body.className === 'user') ustatus('think', 'traitement de votre message…');
+  if (!heardSpeech) {
+    // aucun son détecté : on ne soumet pas, on réarme en mode conversation
+    $('status').textContent = '';
+    if (document.body.className === 'user') {
+      ustatus('idle');
+      setTimeout(() => { if (!$('mic').disabled) startRec().catch(() => {}); }, 600);
+    }
+    return;
+  }
+  const blob = new Blob(chunks, {type: rec.mimeType});
+  const ab = await blob.arrayBuffer();
+  const audioBuf = await new AudioContext().decodeAudioData(ab);
+  const wavBlob = await audioBufferToWav(audioBuf, 16000);
+  setFile(new File([wavBlob], 'recording.wav', {type: 'audio/wav'}));
+  $('status').textContent = '';
+}
+
+$('mic').onclick = async () => {
+  if (rec && rec.state === 'recording') { stopRec(); return; }
+  if ($('mic').disabled) return;
+  try { await startRec(); }
+  catch(e) { $('status').textContent = ' micro refusé : ' + e.message; }
+};
+
+function audioBufferToWav(buf, targetSr) {
+  const n = Math.ceil(buf.duration * targetSr);
+  const off = new OfflineAudioContext(1, n, targetSr);
+  const src = off.createBufferSource();
+  src.buffer = buf; src.connect(off.destination); src.start();
+  return off.startRendering().then(rendered => {
+    const pcm = rendered.getChannelData(0);
+    const bytes = new ArrayBuffer(44 + pcm.length * 2);
+    const v = new DataView(bytes);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0,'RIFF'); v.setUint32(4, 36 + pcm.length*2, true); ws(8,'WAVE'); ws(12,'fmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,targetSr,true); v.setUint32(28,targetSr*2,true);
+    v.setUint16(32,2,true); v.setUint16(34,16,true);
+    ws(36,'data'); v.setUint32(40, pcm.length*2, true);
+    for (let i = 0; i < pcm.length; i++) {
+      const s = Math.max(-1, Math.min(1, pcm[i]));
+      v.setInt16(44 + i*2, s < 0 ? s*0x8000 : s*0x7FFF, true);
+    }
+    return new Blob([bytes], {type:'audio/wav'});
+  });
+}
+
+// ---------- fichier / samples ----------
+const drop = $('drop'), up = $('up');
+drop.onclick = () => up.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); };
+up.onchange = () => up.files[0] && setFile(up.files[0]);
+$('clear').onclick = () => { pendingFile = null; $('filechip').classList.add('hidden'); };
+
+function setFile(f) {
+  pendingFile = f;
+  $('fname').textContent = f.name || 'audio';
+  $('filechip').classList.remove('hidden');
+  runPipeline(f);
+}
+
+fetch('/api/samples').then(r => r.json()).then(d => {
+  const sdiv = $('samples');
+  sdiv.innerHTML = '<span style="color:var(--mut);font-size:.8rem;align-self:center">Exemples :</span>';
+  (d.samples || []).forEach(name => {
+    const wrap = document.createElement('span');
+    wrap.style.cssText = 'display:inline-flex;gap:.3rem;align-items:center';
+    const prev = document.createElement('button');
+    prev.title = 'Écouter'; prev.innerHTML = '<i data-icon="play"></i>';
+    prev.onclick = () => { new Audio('/samples/' + name).play(); };
+    const use = document.createElement('button');
+    use.textContent = name.replace('rel_','').replace('.wav','');
+    use.onclick = async () => {
+      const blob = await (await fetch('/samples/' + name)).blob();
+      setFile(new File([blob], name, {type:'audio/wav'}));
+    };
+    wrap.appendChild(prev); wrap.appendChild(use);
+    sdiv.appendChild(wrap);
+  });
+  sdiv.querySelectorAll('button i').forEach(async ic => {
+    const r = await fetch('/icons/play.svg'); ic.innerHTML = await r.text();
+  });
+});
+
+// ---------- SSE pipeline ----------
+async function runPipeline(file) {
+  window._streamedAudio = false;
+  resultDone = false; pendingAudio = 0;
+  if (actx) { try { actx.close(); } catch(e){} actx = null; nextTime = 0; }
+  $('result').classList.add('hidden');
+  $('pipecard').classList.remove('hidden');
+  $('fon').textContent = $('fr').textContent = $('ans').textContent = '';
+  $('player').classList.add('hidden'); $('player').removeAttribute('src');
+  resetSteps(); startTick();
+  $('status').innerHTML = '<span class="spin"></span>pipeline en cours…';
+  $('mic').disabled = true;
+
+  const fd = new FormData(); fd.append('audio', file, file.name || 'audio.wav');
+  fd.append('session', sessionId);
+  try {
+    const resp = await fetch('/api/voice/stream', {method:'POST', body: fd});
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let idx;
+      while ((idx = buf.indexOf('\n\n')) >= 0) {
+        const block = buf.slice(0, idx); buf = buf.slice(idx + 2);
+        handleSSE(block);
+      }
+    }
+  } catch(e) { $('status').textContent = ' erreur : ' + e; }
+  stopTick(); $('mic').disabled = false;
+}
+
+function handleSSE(block) {
+  let ev = 'message', data = '';
+  block.split('\n').forEach(l => {
+    if (l.startsWith('event:')) ev = l.slice(6).trim();
+    if (l.startsWith('data:')) data += l.slice(5).trim();
+  });
+  if (!data) return;
+  const j = JSON.parse(data);
+  if (ev === 'step') onStep(j);
+  else if (ev === 'result') onResult(j.data);
+  else if (ev === 'error') { $('status').textContent = ' erreur : ' + (j.detail || '?'); }
+}
+
+// ---------- lecture audio streamée (PCM16 24 kHz via WebAudio) ----------
+let actx = null, nextTime = 0, pendingAudio = 0, resultDone = false;
+function maybeUserDone() {
+  if (resultDone && pendingAudio === 0 && document.body.className === 'user') {
+    ustatus('done');
+    // conversation continue : réarme le micro après une courte pause
+    setTimeout(() => {
+      if (document.body.className === 'user' && !$('mic').disabled &&
+          !(rec && rec.state === 'recording')) {
+        ustatus('rec', 'nouveau tour…');
+        startRec().catch(() => {});
+      }
+    }, 900);
+  }
+}
+function playChunk(b64) {
+  window._streamedAudio = true;
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const i16 = new Int16Array(bytes.buffer);
+    const f32 = new Float32Array(i16.length);
+    for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)({sampleRate: 24000});
+      nextTime = actx.currentTime + 0.05;
+    }
+    if (actx.state === 'suspended') actx.resume();
+    const buf = actx.createBuffer(1, f32.length, 24000);
+    buf.copyToChannel(f32, 0);
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.playbackRate.value = 1.15; src.connect(actx.destination);
+    pendingAudio++;
+    src.onended = () => { pendingAudio--; maybeUserDone(); };
+    src.start(Math.max(nextTime, actx.currentTime));
+    nextTime += buf.duration;
+    // TTS en cours : indiquer l'étape comme "parle"
+    setStep('tts', 'run', 'génération audio…');
+  } catch(e) { console.warn('tts chunk', e); }
+}
+
+function onStep(j) {
+  const {stage, status} = j;
+  userStepStatus(stage, status);
+  if (status === 'chunk') { if (j.pcm_b64) playChunk(j.pcm_b64); return; }
+  if (status === 'delta') {
+    // tokens LLM en direct
+    $('ans').textContent += j.text || '';
+    $('result').classList.remove('hidden');
+    setStep('llm', 'run', 'génération…');
+    return;
+  }
+  if (status === 'start') {
+    setStep(stage, 'run', stage === 'asr' ? 'écoute…' : 'en cours…');
+    stepIcon(stage, 'flash');
+  } else if (status === 'done') {
+    const desc = j.text ? (j.text.length > 80 ? j.text.slice(0,80)+'…' : j.text) : (j.detail || '');
+    setStep(stage, 'ok', desc, j.seconds + 's');
+    stepIcon(stage, 'copy-success');
+  } else if (status === 'error') {
+    setStep(stage, 'err', j.detail || 'échec', j.seconds !== undefined ? j.seconds + 's' : '');
+    stepIcon(stage, 'stop');
+  } else if (status === 'skip') {
+    setStep(stage, 'skip', j.text ? j.text.slice(0,80) : 'ignoré');
+  }
+}
+
+function onResult(d) {
+  $('status').textContent = '';
+  $('result').classList.remove('hidden');
+  $('fon').textContent = d.fon_text || '—';
+  $('fr').textContent = d.french_text || '—';
+  $('ans').textContent = d.answer || '—';
+  const pl = $('player');
+  if (d.audio_url) {
+    pl.src = d.audio_url; pl.classList.remove('hidden');
+    if (!window._streamedAudio) {
+      // lecture fichier : compte comme audio en cours pour le réarmement
+      pendingAudio++;
+      pl.onended = () => { pendingAudio--; maybeUserDone(); };
+      pl.play().catch(()=>{});
+    }
+  }
+  resultDone = true; maybeUserDone();
+  $('total').innerHTML = `Total pipeline : <b>${d.total_seconds}s</b> · wall <b>${d.wall_seconds || '?'}s</b>`;
+  // finalise les steps non encore mis à jour
+  d.steps.forEach(s => {
+    const el = $('st-' + s.name);
+    if (el && el.classList.contains('run')) {
+      setStep(s.name, s.ok ? 'ok' : 'err', '', s.seconds + 's');
+      stepIcon(s.name, s.ok ? 'copy-success' : 'stop');
+    }
+  });
+}
+
+// copier
+document.querySelectorAll('.copybtn').forEach(b => b.onclick = () => {
+  const key = b.dataset.copy;
+  const txt = {fon: $('fon').textContent, fr: $('fr').textContent, ans: $('ans').textContent}[key];
+  navigator.clipboard.writeText(txt);
+  b.innerHTML = '<i data-icon="copy-success"></i>';
+  fetch('/icons/copy-success.svg').then(r=>r.text()).then(t=>{ b.querySelector('i').innerHTML=t; });
+});
+</script>
+</body>
+</html>

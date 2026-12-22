@@ -1,0 +1,32 @@
+nom,auteur,systeme,modele,direction,donnees,reglages,seed,bleu,chrf,comet,taille_mb,rtf,remarques,date
+masakhane_m2m100_fon_fr,appolinaire,m2m100-418m-finetune,masakhane/m2m100_418M_fon_fr_rel_news,fon-fr,jw300+lafand,greedy cpu seed-na,42,6.89,29.66,,418,0.09,"FLORES-200 dev n=100, CPU no-gpu",2026-12-14
+facebook_nllb600m_bug,appolinaire,nllb-200-distilled-600m,facebook/nllb-200-distilled-600M,fon-fr,flores200,greedy gpu t4,,0.48,11.16,,600,0.22,"src_lang NON SET -> bug, a refaire v2",2026-12-14
+facebook_nllb1.3B_bug,appolinaire,nllb-200-distilled-1.3B,facebook/nllb-200-distilled-1.3B,fon-fr,flores200,greedy gpu t4,,1.03,14.85,,1300,0.31,bug src_lang,2026-12-14
+facebook_nllb3.3B_bug,appolinaire,nllb-200-3.3B,facebook/nllb-200-3.3B,fon-fr,flores200,greedy gpu t4,,0.92,15.37,,3300,1.39,bug src_lang,2026-12-14
+google_madlad3b,appolinaire,madlad400-3b-mt,google/madlad400-3b-mt,fon-fr,flores200,greedy gpu t4,,5.15,25.39,,3000,1.46,FLORES dev n=997,2026-12-14
+google_madlad7b_bt,appolinaire,madlad400-7b-mt-bt,google/madlad400-7b-mt-bt,fon-fr,flores200,greedy gpu t4,,,,,7000,,OOM T4 16Go BS32,2026-12-14
+masakhane_m2m100_fon_fr_997,appolinaire,m2m100-418m-finetune,masakhane/m2m100_418M_fon_fr_rel_news,fon-fr,jw300+lafand,greedy gpu t4,,4.42,25.05,,418,1.71,FLORES dev n=997,2026-12-14
+masakhane_afrimt5_fon_fr,appolinaire,afrimt5-fon-fr,masakhane/afrimt5_fon_fr_news,fon-fr,mafand,greedy gpu t4,,1.53,18.64,,580,0.31,,2026-12-14
+masakhane_afrimbart_fon_fr,appolinaire,afrimbart-fon-fr,masakhane/afrimbart_fon_fr_news,fon-fr,mafand,greedy gpu t4,,1.17,22.67,,610,1.15,,2026-12-14
+naziftoure_mbart_opus,appolinaire,mbart-fr-fon-opus,NazifToure/mbart-fr-fon-opus,fon-fr,opus586k,greedy gpu t4,,0.01,3.07,,610,1.13,sortie chinoise -> mauvais mapping langue,2026-12-14
+elfuegox_fon_fr_lstm,appolinaire,fon-fr-lstm,ElFuegoX/fon-fr-lstm,fon-fr,custom-39k,,,,,,,tokenizer custom incompatible HF,2026-12-14,
+facebook_nllb600m_fix,appolinaire,nllb-200-distilled-600m,facebook/nllb-200-distilled-600M,fon-fr,flores200,greedy cpu,42,12.15,34.55,,600,5.83,"src_lang=fon_Latn+tgt fra_Latn fix, n=100 CPU",2026-12-14
+facebook_nllb1.3B_fix,appolinaire,nllb-200-distilled-1.3B,facebook/nllb-200-distilled-1.3B,fon-fr,flores200,greedy cpu,42,14.70,38.04,,1300,9.33,"n=100 CPU, src_lang fix",2026-12-14
+google_translate_gtx,appolinaire,google-translate-free-endpoint,google/translate gtx,fon-fr,flores200,greedy http,42,14.27,38.54,,0,2.31,"n=986/997 errs=11, endpoint client=gtx sans cle",2026-12-14
+facebook_nllb600m_v2,appolinaire,nllb-200-distilled-600m,facebook/nllb-200-distilled-600M,fon-fr,flores200,greedy gpu t4,42,7.74,29.04,,600,0.18,n=997 fix src_lang,2026-12-14
+facebook_nllb1.3B_v2,appolinaire,nllb-200-distilled-1.3B,facebook/nllb-200-distilled-1.3B,fon-fr,flores200,greedy gpu t4,42,9.64,31.78,,1300,0.35,n=997 fix src_lang,2026-12-14
+facebook_nllb3.3B_v2,appolinaire,nllb-200-3.3B,facebook/nllb-200-3.3B,fon-fr,flores200,greedy gpu t4,42,9.43,31.75,,3300,0.99,n=997 fix src_lang,2026-12-14
+google_madlad7b_bt_v2,appolinaire,madlad400-7b-mt-bt,google/madlad400-7b-mt-bt,fon-fr,flores200,greedy gpu t4,,,,,7000,,OOM T4 même BS8 (modele 15Go),2026-12-14
+masakhane_mbart50_fon_fr,kaggle-t4,mbart50_fon_fr_news,masakhane/mbart50_fon_fr_news,fon-fr,mafand,greedy gpu,42,0.08,17.64,,580,0.29,FLORES n=997,2026-12-16
+masakhane_afribyt5_fon_fr,kaggle-t4,afribyt5_fon_fr_news,masakhane/afribyt5_fon_fr_news,fon-fr,mafand,greedy gpu,42,2.5,19.59,,300,0.27,FLORES n=997,2026-12-16
+masakhane_mt5_fon_fr,kaggle-t4,mt5_fon_fr_news,masakhane/mt5_fon_fr_news,fon-fr,mafand,greedy gpu,42,1.71,17.97,,300,0.29,FLORES n=997,2026-12-16
+masakhane_byt5_fon_fr,kaggle-t4,byt5_fon_fr_news,masakhane/byt5_fon_fr_news,fon-fr,mafand,greedy gpu,42,1.79,17.88,,300,0.27,FLORES n=997,2026-12-16
+leonelmaia_nllb_fon_fr,kaggle-t4,nllb_fon_fr,Leonel-Maia/nllb_fon_fr,fon-fr,inconnu,greedy gpu,42,10.06,33.19,,600,0.16,"FLORES n=997, meilleur open source",2026-12-16
+zelyanoth_traduction,kaggle-t4,traduction_fon_french,Zelyanoth/traduction_fon_french,fon-fr,inconnu,,,,,,,erreur torchao>=0.16,2026-12-16,
+zelyanoth_my_model,kaggle-t4,my_fon_translation_model,Zelyanoth/my_fon_translation_model,fon-fr,inconnu,,,,,,,modele introuvable/prive,2026-12-16,
+finanfa_nllb,kaggle-t4,nllb-fr-fon-v1,finanfa-tech/nllb-fr-fon-v1,fon-fr,inconnu,,,,,,,repo CT2-only sans config HF,2026-12-16,
+nelaw_nllb,kaggle-t4,nllb-fongbe-french,nellaw/nllb-fongbe-french-translation,fon-fr,inconnu,,,,,,,modele introuvable/prive,2026-12-16,
+esacode_trad_fon,kaggle-t4,trad-fon-esacode,esacodeorg/trad-fon,fon-fr,esacode-proprietary,beam4 gpu,42,5.96,29.29,,3000,27.7,"FLORES n=997, HF token via dataset prive, claim chrF++52.4 non reproduit",2026-12-16
+google_translate_gtx_v2,local-http,google-gtx,google/translate gtx+at,fon-fr,flores200,http,42,14.34,38.6,,0,2.31,n=997 complet (11 erreurs 429 refill via client=at),2026-12-16
+zelyanoth_traduction,kaggle-t4,traduction_fon_french,Zelyanoth/traduction_fon_french,fon-fr,inconnu,greedy gpu torchao-upgrade,42,3.46,26.66,,3000,16.8,"FLORES n=997, fix torchao>=0.16",2026-12-16
+finanfa_nllb_fr_fon_v1,local-cpu-ct2,nllb-fr-fon-v1,finanfa-tech/nllb-fr-fon-v1,fon-fr,v9-66k-pairs,beam4 int8 cpu,42,8.25,31.14,,620,21.8,"FLORES n=997, NLLB-600M FT 66k paires, CC-BY-NC",2026-12-16

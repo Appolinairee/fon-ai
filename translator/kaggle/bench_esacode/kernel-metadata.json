@@ -1,0 +1,13 @@
+{
+  "id": "appolinaireadande/fongbe-esacode-bench",
+  "title": "fongbe-esacode-bench",
+  "code_file": "bench_esacode_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["appolinaireadande/hf-token-secure"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

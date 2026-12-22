@@ -1,0 +1,13 @@
+{
+  "id": "tonyadande/fongbe-zelyanoth-bench",
+  "title": "fongbe-zelyanoth-bench",
+  "code_file": "bench_zelyanoth.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

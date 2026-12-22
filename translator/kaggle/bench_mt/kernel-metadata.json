@@ -1,0 +1,13 @@
+{
+  "id": "tonyadande/fongbe-mt-bench",
+  "title": "fongbe-mt-bench",
+  "code_file": "bench_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

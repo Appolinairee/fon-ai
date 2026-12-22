@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env
+# poids de modèles & datasets volumineux
+*.safetensors
+*.bin
+*.onnx
+*.pt
+*.pth
+*.parquet
+*.ckpt
+# sorties générées
+voice/web/out/
+voice/review_data/
+voice/models/

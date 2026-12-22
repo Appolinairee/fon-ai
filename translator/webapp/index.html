@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fongbe → Français Studio</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #131722; --panel2: #1a2030; --line: #262e40;
+    --txt: #e8ecf4; --mut: #8b95ad; --acc: #6d8dff; --acc2: #43d9a3;
+    --ok: #43d9a3; --warn: #ffb454; --bad: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1b2540 0%, var(--bg) 55%);
+    color: var(--txt); margin: 0; min-height: 100vh; padding: 2rem 1rem;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.5rem; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--acc), #8b7bff); color: #fff;
+    box-shadow: 0 8px 20px rgba(109,141,255,.3); font-size: 1.3rem; font-weight: 700;
+  }
+  h1 { font-size: 1.4rem; margin: 0; letter-spacing: -.02em; }
+  .sub { color: var(--mut); font-size: .82rem; margin-top: .15rem; }
+  .card {
+    background: linear-gradient(180deg, var(--panel), #10141d);
+    border: 1px solid var(--line); border-radius: 18px; padding: 1.3rem;
+    margin-bottom: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+  .tab {
+    font: inherit; color: var(--mut); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 10px; padding: .5rem 1rem; cursor: pointer;
+  }
+  .tab.active { color: #fff; background: linear-gradient(135deg, var(--acc), #7c6cf5); border-color: transparent; }
+  .hidden { display: none !important; }
+  .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: .9rem; }
+  select {
+    font: inherit; color: var(--txt); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 12px; padding: .55rem .8rem; flex: 1; min-width: 200px;
+  }
+  button {
+    font: inherit; color: var(--txt); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 12px; padding: .55rem 1rem;
+    cursor: pointer; transition: transform .08s, border-color .15s;
+  }
+  button:hover { border-color: var(--acc); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: linear-gradient(135deg, var(--acc), #7c6cf5); color: #fff; border: 0; font-weight: 600; }
+  textarea {
+    width: 100%; min-height: 110px; resize: vertical; font: inherit; color: var(--txt);
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: .8rem;
+  }
+  .out {
+    width: 100%; min-height: 110px; font: inherit; color: var(--txt);
+    background: #0d1420; border: 1px solid var(--line); border-radius: 12px; padding: .8rem;
+    white-space: pre-wrap;
+  }
+  .meta { color: var(--mut); font-size: .78rem; margin-top: .5rem; display: flex; gap: 1rem; }
+  .samples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+  .chip {
+    font-size: .78rem; color: var(--mut); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 999px; padding: .35rem .8rem; cursor: pointer;
+  }
+  .chip:hover { color: var(--txt); border-color: var(--acc); }
+  .err { color: var(--bad); font-size: .85rem; margin-top: .5rem; }
+  .badge { font-size: .7rem; padding: .15rem .5rem; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line); color: var(--mut); }
+
+  /* ---- tableau bench ---- */
+  .btable { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .btable th { text-align: left; color: var(--mut); font-weight: 600; font-size: .72rem;
+    text-transform: uppercase; letter-spacing: .06em; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+  .btable td { padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .btable tr:hover td { background: rgba(109,141,255,.05); }
+  .btable .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .btable .best { color: var(--acc2); }
+  .btable .notes { color: var(--mut); font-size: .78rem; max-width: 340px; }
+  .scrollx { overflow-x: auto; }
+  details.ds { border: 1px solid var(--line); border-radius: 10px; padding: .55rem .8rem; margin-bottom: .5rem; background: var(--panel2); }
+  details.ds summary { cursor: pointer; list-style: none; }
+  details.ds summary::-webkit-details-marker { display: none; }
+  details.ds summary::before { content: "▸ "; color: var(--acc); }
+  details.ds[open] summary::before { content: "▾ "; }
+  .ds-name { color: var(--acc2); font-weight: 600; }
+  .ds-desc { color: var(--mut); font-size: .78rem; margin-top: .2rem; }
+  .ds-body { margin-top: .5rem; font-size: .82rem; line-height: 1.5; }
+  .ds-row { border-top: 1px dashed var(--line); padding: .4rem 0; }
+  a { color: var(--acc); }
+
+  /* ---- paires fon/fr ---- */
+  .pairs-head { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem;
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--mut); padding: 0 .7rem .35rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem;
+    padding: .55rem .7rem; border-top: 1px solid var(--line); font-size: .85rem; line-height: 1.45; }
+  .pair:hover { background: rgba(109,141,255,.05); }
+  .pair .fon { color: var(--acc2); }
+  .pair .fr { color: var(--txt); }
+  .pair .ref { display: block; color: var(--mut); font-size: .75rem; margin-top: .2rem; }
+  .pair .meta-tag { display: inline-block; color: var(--acc); font-size: .72rem; margin-top: .25rem;
+    background: rgba(109,141,255,.1); border: 1px solid var(--line); border-radius: 6px; padding: .1rem .45rem; }
+  .pair .fr:empty::after { content: "—"; color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">F</div>
+    <div>
+      <h1>Fongbe → Français Studio</h1>
+      <div class="sub">Bench traduction fon→fr — 15 modèles · FLORES-200 dev n=997</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="traduction">Traduction</button>
+      <button class="tab" data-tab="bench">Bench</button>
+      <button class="tab" data-tab="datasets">Datasets</button>
+    </div>
+
+    <!-- ============ ONGLET TRADUCTION ============ -->
+    <div id="tab-traduction">
+      <div class="row">
+        <select id="model"></select>
+        <button class="btn-primary" id="go">Traduire →</button>
+        <button id="swap" title="inverser">⇄ FR→Fon</button>
+      </div>
+      <textarea id="src" placeholder="Texte en fongbe (ex: Kúdó, a fɔ́n ganjí à ?)"></textarea>
+      <div class="samples" id="samples"></div>
+      <div class="meta"><span id="modelInfo"></span><span id="timing"></span></div>
+
+      <div class="row" style="margin:1rem 0 .6rem"><strong>Français</strong></div>
+      <div class="out" id="dst">La traduction apparaîtra ici…</div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <!-- ============ ONGLET BENCH ============ -->
+    <div id="tab-bench" class="hidden">
+      <div class="row" style="margin-bottom:.8rem">
+        <span class="badge">FLORES-200 dev · fon→fr · sacrebleu</span>
+        <span class="badge" id="benchStatus">chargement…</span>
+      </div>
+      <div class="scrollx">
+        <table class="btable" id="benchTable"></table>
+      </div>
+    </div>
+
+    <!-- ============ ONGLET DATASETS ============ -->
+    <div id="tab-datasets" class="hidden">
+      <div class="row">
+        <input id="dsSearch" placeholder="rechercher dans les textes (fon ou français)…"
+          style="flex:2;min-width:180px;font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem">
+        <select id="dsSource" style="flex:2"></select>
+      </div>
+      <div class="row" style="margin-bottom:.6rem">
+        <span class="badge" id="dsCount"></span>
+        <span class="badge" id="dsStatus">chargement…</span>
+      </div>
+      <div class="pairs-head"><span>Fon</span><span>Français</span></div>
+      <div id="pairs"></div>
+      <div class="row" style="margin-top:.8rem;justify-content:center">
+        <button id="dsMore" class="hidden">Charger plus ↓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sel = $('model'), src = $('src'), dst = $('dst'), err = $('err');
+const timing = $('timing'), modelInfo = $('modelInfo');
+let benchLoaded = false, dsLoaded = false;
+
+// ---- onglets ----
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  $('tab-traduction').classList.toggle('hidden', t.dataset.tab !== 'traduction');
+  $('tab-bench').classList.toggle('hidden', t.dataset.tab !== 'bench');
+  $('tab-datasets').classList.toggle('hidden', t.dataset.tab !== 'datasets');
+  if (t.dataset.tab === 'bench' && !benchLoaded) loadBench();
+  if (t.dataset.tab === 'datasets' && !dsLoaded) loadDatasets();
+});
+
+/* ================= TRADUCTION ================= */
+const SAMPLES = [
+  "Kúdó, a fɔ́n ganjí à ?",
+  "Kú dó nú wè tawun",
+  "Un ná wá sɔ́ zǎnzǎn",
+  "Tɛnigbe ɔ, tamɛlintɔ kplɔn yiji alavɔ doto zɔ kplɔn tɔ lɛ tɔn Stanford tɔn lɛ ɖɔ ye ja ɖe alinyan nu lanmɛ gbejegbeje kpɔn tɔn ɖokpo tɔn bɔ é na nɔn to wudjɔnu gbɛde kpɛvi bi agbaza tɔn lɛ",
+];
+
+fetch('/api/models').then(r => r.json()).then(d => {
+  d.models.forEach(m => {
+    const o = document.createElement('option');
+    o.value = m.id; o.textContent = m.label;
+    sel.appendChild(o);
+  });
+});
+
+document.getElementById('samples').innerHTML = SAMPLES.map(s =>
+  `<span class="chip" data-t="${s.replace(/"/g,'&quot;')}">${s.slice(0,40)}…</span>`).join('');
+document.querySelectorAll('#samples .chip').forEach(c => c.onclick = () => { src.value = c.dataset.t; });
+
+async function go() {
+  const text = src.value.trim();
+  if (!text) return;
+  err.textContent = ''; dst.textContent = '…'; timing.textContent = '';
+  document.getElementById('go').disabled = true;
+  try {
+    const r = await fetch('/api/translate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text, model: sel.value})
+    });
+    const d = await r.json();
+    if (d.error) { err.textContent = 'Erreur: ' + d.error; dst.textContent = ''; }
+    else { dst.textContent = d.pred; timing.textContent = `${d.sec}s — ${d.model}`; }
+  } catch(e) { err.textContent = 'Erreur réseau: ' + e; }
+  document.getElementById('go').disabled = false;
+}
+$('go').onclick = go;
+src.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); });
+
+/* ================= BENCH ================= */
+function loadBench() {
+  benchLoaded = true;
+  fetch('/api/bench').then(r => r.json()).then(d => {
+    $('benchStatus').textContent = '';
+    const maxC = Math.max(...d.rows.map(r => r.chrf || 0));
+    const maxB = Math.max(...d.rows.map(r => r.bleu || 0));
+    let html = '<thead><tr><th>#</th><th>Système</th><th>Modèle</th><th>BLEU</th><th>chrF</th><th>n</th><th>Notes</th></tr></thead><tbody>';
+    d.rows.forEach((r, i) => {
+      const bCls = r.bleu === maxB ? 'num best' : 'num';
+      const cCls = r.chrf === maxC ? 'num best' : 'num';
+      html += `<tr>
+        <td style="color:var(--mut)">${i+1}</td>
+        <td>${esc(r.systeme)}</td>
+        <td style="font-size:.8rem">${esc(r.modele)}</td>
+        <td class="${bCls}">${r.bleu != null ? r.bleu.toFixed(2) : '—'}</td>
+        <td class="${cCls}">${r.chrf != null ? r.chrf.toFixed(2) : '—'}</td>
+        <td>${r.n ?? '—'}</td>
+        <td class="notes">${esc(r.remarques || '')}</td>
+      </tr>`;
+    });
+    $('benchTable').innerHTML = html + '</tbody>';
+  }).catch(e => { $('benchStatus').textContent = 'erreur: ' + e; });
+}
+
+/* ================= DATASETS (paires fon/fr) ================= */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let dsOffset = 0, dsHasMore = false, dsTimer = null;
+
+function dsOpt(value, label) {
+  const o = document.createElement('option');
+  o.value = value; o.textContent = label;
+  return o;
+}
+
+function loadDatasets() {
+  dsLoaded = true;
+  fetch('/api/datasets?meta=1').then(r => r.json()).then(d => {
+    const sel2 = $('dsSource');
+    sel2.innerHTML = '';
+    const grp = (label, opts) => {
+      const g = document.createElement('optgroup');
+      g.label = label;
+      opts.forEach(o => g.appendChild(o));
+      sel2.appendChild(g);
+    };
+    grp('Corpus', [dsOpt('test', `FLORES-200 dev — test (${(d.test?.n||0).toLocaleString()} paires)`)].filter(Boolean));
+    grp('Curaté (curate.py)', [
+      dsOpt('curated:all', 'Fusionné — toutes licences (282 832 paires)'),
+      dsOpt('curated:propre', 'Fusionné — licences commerciales (~26k paires)'),
+      dsOpt('curated:nc', 'Fusionné — licences NC (~2k paires)'),
+    ]);
+    const preds = (d.predictions || []).map(p =>
+      dsOpt('pred:' + p.model, `Prédiction ${p.model} (${p.n} phrases)`));
+    if (preds.length) grp('Prédictions bench', preds);
+    const ext = (d.external || []).map(e =>
+      dsOpt('ext:' + e.id, `${e.id} (${e.license})`));
+    if (ext.length) grp('Corpus externes', ext);
+    grp('Challenge ASR', [
+      dsOpt('challenge:Train_reliable', 'Train_reliable (transcriptions fon)'),
+      dsOpt('challenge:Train_religious', 'Train_religious'),
+      dsOpt('challenge:Train_uncertain', 'Train_uncertain'),
+      dsOpt('challenge:Test', 'Test'),
+    ]);
+    loadPairs(true);
+  }).catch(e => { $('dsStatus').textContent = 'erreur: ' + e; });
+}
+
+function pairRow(r) {
+  const tag = r.meta ? `<span class="meta-tag">${esc(r.meta)}</span>`
+            : (r.ref ? `<span class="ref">réf : ${esc(r.ref)}</span>` : '');
+  return `<div class="pair">
+    <div class="fon">${esc(r.fon)}</div>
+    <div class="fr">${esc(r.fr)}${tag}</div>
+  </div>`;
+}
+
+async function loadPairs(reset) {
+  const src = $('dsSource').value, q = $('dsSearch').value.trim();
+  if (reset) { dsOffset = 0; $('pairs').innerHTML = ''; }
+  $('dsStatus').textContent = 'chargement…';
+  $('dsMore').classList.add('hidden');
+  try {
+    const u = `/api/pairs?src=${encodeURIComponent(src)}&q=${encodeURIComponent(q)}&offset=${dsOffset}&limit=100`;
+    const d = await (await fetch(u)).json();
+    if (d.error) { $('dsStatus').textContent = 'erreur: ' + d.error; return; }
+    $('pairs').insertAdjacentHTML('beforeend', d.rows.map(pairRow).join(''));
+    dsOffset += d.rows.length;
+    dsHasMore = d.has_more;
+    $('dsMore').classList.toggle('hidden', !dsHasMore);
+    $('dsCount').textContent = d.total != null ? `${d.total.toLocaleString()} lignes` : '';
+    $('dsStatus').textContent = d.rows.length ? '' : 'aucun résultat';
+  } catch(e) { $('dsStatus').textContent = 'erreur réseau: ' + e; }
+}
+
+$('dsSource').addEventListener('change', () => loadPairs(true));
+$('dsSearch').addEventListener('input', () => {
+  clearTimeout(dsTimer);
+  dsTimer = setTimeout(() => loadPairs(true), 400);
+});
+$('dsMore').onclick = () => loadPairs(false);
+</script>
+</body>
+</html>

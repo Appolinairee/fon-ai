@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fon Voice — Revue des tests</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#131722; --panel2:#1a2030; --line:#262e40;
+          --txt:#e8ecf4; --mut:#8b95ad; --acc:#6d8dff; --ok:#43d9a3; --bad:#ff6b6b; --fon:#43d9a3; }
+  * { box-sizing:border-box; }
+  body { font-family:"Inter",system-ui,sans-serif; background:var(--bg); color:var(--txt);
+         margin:0; padding:2rem 1rem; }
+  .wrap { max-width:900px; margin:0 auto; }
+  h1 { font-size:1.3rem; } .sub { color:var(--mut); font-size:.85rem; margin-bottom:1.5rem; }
+  .card { background:linear-gradient(180deg,var(--panel),#10141d); border:1px solid var(--line);
+          border-radius:16px; padding:1.2rem; margin-bottom:1rem; }
+  .fname { font-weight:700; color:var(--acc); margin-bottom:.6rem; display:flex; gap:.6rem; align-items:center; }
+  .tag { font-size:.72rem; background:var(--panel2); border:1px solid var(--line);
+         border-radius:8px; padding:.15rem .5rem; color:var(--mut); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+  @media (max-width:700px){ .grid{grid-template-columns:1fr;} }
+  .box { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:.8rem; }
+  .lbl { font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); margin-bottom:.4rem; }
+  .txt { font-size:.95rem; line-height:1.55; white-space:pre-wrap; }
+  .fon .txt { color:var(--fon); }
+  audio { width:100%; height:36px; margin-top:.6rem; }
+  .steps { color:var(--mut); font-size:.78rem; margin-top:.7rem; display:flex; gap:1rem; flex-wrap:wrap; }
+  .err { color:var(--bad); }
+  .verdict { margin-top:.6rem; font-size:.85rem; }
+  .verdict button { font-size:.78rem; padding:.3rem .7rem; margin-right:.4rem; }
+  .v-ok { color:var(--ok); } .v-ko { color:var(--bad); } .v-mid { color:#ffb454; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Revue pipeline — audios test jamais entraînés</h1>
+  <div class="sub">Pour chaque extrait : écouter l'original fon → lire transcription / traduction / réponse → écouter le français → noter si le sens est conservé.</div>
+  <div id="list">chargement…</div>
+</div>
+<script>
+fetch('/review_data/results.json').then(r=>r.json()).then(results => {
+  const el = document.getElementById('list');
+  el.innerHTML = '';
+  results.forEach((d,i) => {
+    const c = document.createElement('div'); c.className='card';
+    const st = (d.steps||[]).map(s=>`${s.name} ${s.seconds}s${s.ok?'':'✗'}`).join(' · ');
+    c.innerHTML = `
+      <div class="fname">#${i+1} ${d.file} <span class="tag">${d.wall_seconds||'?'}s</span></div>
+      <div class="grid">
+        <div class="box">
+          <div class="lbl">Audio original (fon)</div>
+          <audio controls src="${d.orig_url}"></audio>
+        </div>
+        <div class="box">
+          <div class="lbl">Audio réponse (français)</div>
+          ${d.audio_url ? `<audio controls src="${d.audio_url}"></audio>` : '<div class="txt" style="color:var(--mut)">pas d\'audio</div>'}
+        </div>
+      </div>
+      <div class="grid" style="margin-top:.8rem">
+        <div class="box fon"><div class="lbl">Transcription fongbe</div><div class="txt">${esc(d.fon_text)||'—'}</div></div>
+        <div class="box"><div class="lbl">Traduction française</div><div class="txt">${esc(d.french_text)||'—'}</div></div>
+      </div>
+      <div class="box" style="margin-top:.8rem"><div class="lbl">Réponse parlée</div><div class="txt">${esc(d.answer)||'—'}</div></div>
+      ${d.error ? `<div class="err">erreur : ${esc(d.error)}</div>` : ''}
+      <div class="steps">${st}</div>
+      <div class="verdict">Sens conservé ?
+        <button class="v-ok" onclick="verdict(this,'ok')">oui</button>
+        <button class="v-mid" onclick="verdict(this,'mid')">partiel</button>
+        <button class="v-ko" onclick="verdict(this,'ko')">non</button>
+        <span class="v"></span>
+      </div>`;
+    el.appendChild(c);
+  });
+});
+function esc(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function verdict(btn, v){
+  const span = btn.closest('.verdict').querySelector('.v');
+  span.textContent = ' → ' + ({ok:'sens conservé ✓', mid:'sens partiel', ko:'sens perdu ✗'}[v]);
+  span.className = 'v ' + (v==='ok'?'v-ok':v==='mid'?'v-mid':'v-ko');
+}
+</script>
+</body>
+</html>

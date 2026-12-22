@@ -1,0 +1,5 @@
+model,n,bleu,chrf,sec,error
+facebook/nllb-200-distilled-600M,997.0,7.74,29.04,108.0,
+facebook/nllb-200-distilled-1.3B,997.0,9.64,31.78,212.0,
+facebook/nllb-200-3.3B,997.0,9.43,31.75,591.0,
+google/madlad400-7b-mt-bt,,,,,"CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 14.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allo"

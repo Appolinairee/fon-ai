@@ -1,0 +1,2 @@
+model,n,bleu,chrf,sec
+Zelyanoth/traduction_fon_french,997,3.46,26.66,1009

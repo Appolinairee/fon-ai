@@ -1,0 +1,14 @@
+model,n,bleu,chrf,sec,error
+facebook/nllb-200-distilled-600M,997.0,0.48,11.16,217.0,
+facebook/nllb-200-distilled-1.3B,997.0,1.03,14.85,305.0,
+facebook/nllb-200-3.3B,997.0,0.92,15.37,718.0,
+google/madlad400-3b-mt,997.0,5.15,25.39,684.0,
+google/madlad400-7b-mt-bt,,,,,"CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 14.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allo"
+masakhane/m2m100_418M_fon_fr_rel_news,997.0,4.42,25.05,584.0,
+masakhane/afrimt5_fon_fr_news,997.0,1.53,18.64,187.0,
+masakhane/afrimbart_fon_fr_news,997.0,1.17,22.67,855.0,
+naziftoure/mbart-fr-fon-opus,997.0,0.01,3.07,676.0,
+elfuegox/fon-fr-lstm,,,,,"Couldn't instantiate the backend tokenizer from one of: 
+(1) a `tokenizers` library serialization file, 
+(2) a slow tokenizer instance to convert or 
+(3) an equivalent slow tokenizer class to instanti"
