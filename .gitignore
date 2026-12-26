@@ -15,3 +15,6 @@ __pycache__/
 voice/web/out/
 voice/review_data/
 voice/models/
+
+# modeles locaux webapp (trop lourds pour git)
+translator/webapp/models/

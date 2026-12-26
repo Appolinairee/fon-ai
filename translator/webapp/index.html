@@ -48,6 +48,7 @@
     cursor: pointer; transition: transform .08s, border-color .15s;
   }
   button:hover { border-color: var(--acc); }
+  button.active { background: linear-gradient(135deg, var(--acc), #7c6cf5); color: #fff; border-color: transparent; }
   button:active { transform: scale(.97); }
   button:disabled { opacity: .45; cursor: default; }
   .btn-primary { background: linear-gradient(135deg, var(--acc), #7c6cf5); color: #fff; border: 0; font-weight: 600; }
@@ -128,13 +129,13 @@
       <div class="row">
         <select id="model"></select>
         <button class="btn-primary" id="go">Traduire →</button>
-        <button id="swap" title="inverser">⇄ FR→Fon</button>
+        <button id="swap" title="inverser le sens">⇄</button>
       </div>
       <textarea id="src" placeholder="Texte en fongbe (ex: Kúdó, a fɔ́n ganjí à ?)"></textarea>
       <div class="samples" id="samples"></div>
       <div class="meta"><span id="modelInfo"></span><span id="timing"></span></div>
 
-      <div class="row" style="margin:1rem 0 .6rem"><strong>Français</strong></div>
+      <div class="row" style="margin:1rem 0 .6rem"><strong id="dstLabel">Français</strong></div>
       <div class="out" id="dst">La traduction apparaîtra ici…</div>
       <div class="err" id="err"></div>
     </div>
@@ -175,6 +176,48 @@ const $ = id => document.getElementById(id);
 const sel = $('model'), src = $('src'), dst = $('dst'), err = $('err');
 const timing = $('timing'), modelInfo = $('modelInfo');
 let benchLoaded = false, dsLoaded = false;
+let dir = 'f2f';  // f2f = fon->fr, r2f = fr->fon
+const modelDirs = {};  // modelId -> ['f2f','r2f',...]
+
+function setDir(d) {
+  dir = d;
+  const sw = $('swap');
+  sw.classList.toggle('active', dir === 'r2f');
+  sw.title = dir === 'f2f' ? 'inverser : FR→Fon' : 'inverser : Fon→FR';
+  src.placeholder = dir === 'f2f'
+    ? 'Texte en fongbe (ex: Kúdó, a fɔ́n ganjí à ?)'
+    : 'Texte en français (ex: Bonjour, comment allez-vous ?)';
+  $('dstLabel').textContent = dir === 'f2f' ? 'Français' : 'Fongbe';
+  dst.textContent = dir === 'f2f' ? 'La traduction apparaîtra ici…' : 'La traduction en fongbe apparaîtra ici…';
+  renderSamples();
+}
+
+function syncDirectionUI() {
+  const sw = $('swap');
+  const curDirs = modelDirs[sel.value] || ['f2f'];
+  [...sel.options].forEach(o => {
+    o.disabled = !(modelDirs[o.value] || ['f2f']).includes(dir);
+  });
+  if (!curDirs.includes(dir)) {
+    const first = [...sel.options].find(o => (modelDirs[o.value] || ['f2f']).includes(dir));
+    if (first) sel.value = first.value;
+  }
+  const dirs = modelDirs[sel.value] || ['f2f'];
+  const swCanR2f = dirs.includes('r2f');
+  sw.disabled = !swCanR2f;
+  sw.style.opacity = swCanR2f ? '' : '0.35';
+  sw.style.cursor = swCanR2f ? '' : 'not-allowed';
+  sw.title = swCanR2f
+    ? (dir === 'f2f' ? 'inverser : FR→Fon' : 'inverser : Fon→FR')
+    : 'ce modèle ne fait que fon→fr';
+  if (!swCanR2f && dir !== 'f2f') setDir('f2f');
+  else setDir(dir);
+}
+$('swap').onclick = () => {
+  const dirs = modelDirs[sel.value] || ['f2f'];
+  if (dirs.includes('r2f')) { setDir(dir === 'f2f' ? 'r2f' : 'f2f'); syncDirectionUI(); }
+};
+sel.addEventListener('change', syncDirectionUI);
 
 // ---- onglets ----
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
@@ -188,24 +231,38 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
 });
 
 /* ================= TRADUCTION ================= */
-const SAMPLES = [
+const SAMPLES_F2F = [
   "Kúdó, a fɔ́n ganjí à ?",
   "Kú dó nú wè tawun",
   "Un ná wá sɔ́ zǎnzǎn",
   "Tɛnigbe ɔ, tamɛlintɔ kplɔn yiji alavɔ doto zɔ kplɔn tɔ lɛ tɔn Stanford tɔn lɛ ɖɔ ye ja ɖe alinyan nu lanmɛ gbejegbeje kpɔn tɔn ɖokpo tɔn bɔ é na nɔn to wudjɔnu gbɛde kpɛvi bi agbaza tɔn lɛ",
 ];
+const SAMPLES_R2F = [
+  "Bonjour, comment allez-vous ?",
+  "Je voudrais un peu d'eau, s'il vous plaît.",
+  "Les enfants vont à l'école tous les jours.",
+  "Il fait beau aujourd'hui à Cotonou.",
+];
+
+function renderSamples() {
+  const list = dir === 'f2f' ? SAMPLES_F2F : SAMPLES_R2F;
+  document.getElementById('samples').innerHTML = list.map(s =>
+    `<span class="chip" data-t="${s.replace(/"/g,'&quot;')}">${s.slice(0,40)}…</span>`).join('');
+  document.querySelectorAll('#samples .chip').forEach(c => c.onclick = () => { src.value = c.dataset.t; });
+}
 
 fetch('/api/models').then(r => r.json()).then(d => {
   d.models.forEach(m => {
+    modelDirs[m.id] = m.directions || ['f2f'];
     const o = document.createElement('option');
-    o.value = m.id; o.textContent = m.label;
+    o.value = m.id;
+    o.textContent = m.label + (modelDirs[m.id].includes('r2f') ? ' ⇄' : '');
     sel.appendChild(o);
   });
+  syncDirectionUI();
 });
 
-document.getElementById('samples').innerHTML = SAMPLES.map(s =>
-  `<span class="chip" data-t="${s.replace(/"/g,'&quot;')}">${s.slice(0,40)}…</span>`).join('');
-document.querySelectorAll('#samples .chip').forEach(c => c.onclick = () => { src.value = c.dataset.t; });
+renderSamples();
 
 async function go() {
   const text = src.value.trim();
@@ -215,7 +272,7 @@ async function go() {
   try {
     const r = await fetch('/api/translate', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({text, model: sel.value})
+      body: JSON.stringify({text, model: sel.value, direction: dir})
     });
     const d = await r.json();
     if (d.error) { err.textContent = 'Erreur: ' + d.error; dst.textContent = ''; }

@@ -12,9 +12,16 @@ MODELS = {
     "nllb-1.3b": "facebook/nllb-200-distilled-1.3B",
     "m2m100": "masakhane/m2m100_418M_fon_fr_rel_news",
     "nllb-ft": os.path.join(ROOT, "models", "nllb-ft"),
+    "nllb-ft-bi": os.path.join(ROOT, "models", "nllb-ft-bi"),
+    "nllb-ft-bi-v2": os.path.join(ROOT, "models", "nllb-ft-bi-v2"),
     "google": None,
 }
 _loaded = {"key": None, "tok": None, "model": None}
+MODEL_DIRECTIONS = {
+    "nllb-1.3b": ["f2f", "r2f"], "nllb-600m": ["f2f", "r2f"],
+    "m2m100": ["f2f"], "nllb-ft": ["f2f"], "nllb-ft-bi": ["f2f", "r2f"],
+    "nllb-ft-bi-v2": ["f2f", "r2f"], "google": ["f2f", "r2f"],
+}
 
 
 def get_model(key):
@@ -31,15 +38,82 @@ def get_model(key):
     return tok, model
 
 
-def translate_hf(key, text):
+_bad_ids_cache = {}
+
+# Caractères Latin-1 légitimes pour fr/fon : toutes les lettres accentuées
+# (fr: é è à… / fon: á í ó ú ã õ…) + ponctuation courante.
+# Les scripts non-latins (cyrillique, CJK, arabe) restent bloqués par les plages.
+_LATIN1_OK = set(
+    "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ"
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞß"
+    "«»°§ªºµ·¸¿¡¢£¤¥¦¨©¬®¯±²³´¹²³Œœ"
+)
+
+
+def _fon_ok_char(c):
+    o = ord(c)
+    if c in " \t\n\r":
+        return True
+    if 0x20 <= o <= 0x7E:
+        return True
+    # Latin-1 : uniquement les lettres accentuées fr + ponctuation courante
+    if chr(o) in _LATIN1_OK:
+        return True
+    if 0x0100 <= o <= 0x024F:   # Latin Extended-A/B
+        return True
+    if 0x0250 <= o <= 0x02AF:   # IPA (ɛ ɔ ɖ ɲ ŋ ɣ…)
+        return True
+    if 0x02B0 <= o <= 0x02FF:   # modifier letters
+        return True
+    if 0x0300 <= o <= 0x036F:   # combining diacritics (tons)
+        return True
+    if 0x1E00 <= o <= 0x1EFF:   # Latin Extended Additional
+        return True
+    return not c.isalpha()     # chiffres/ponctuation non-latins tolérés
+
+
+def _latin_only_mask(tok):
+    """Masque booléen [vocab] : True = token interdit (non-latin)."""
+    key = id(tok)
+    if key not in _bad_ids_cache:
+        n = len(tok)
+        mask = torch.zeros(n, dtype=torch.bool)
+        for piece, tid in tok.get_vocab().items():
+            s = piece.replace("▁", " ")
+            if any(not _fon_ok_char(c) for c in s):
+                mask[tid] = True
+        _bad_ids_cache[key] = mask
+    return _bad_ids_cache[key]
+
+
+class _LatinOnlyProcessor:
+    def __init__(self, mask):
+        self.mask = mask
+
+    def __call__(self, input_ids, scores):
+        m = self.mask.to(scores.device)
+        if m.shape[0] > scores.shape[1]:
+            m = m[:scores.shape[1]]
+        elif m.shape[0] < scores.shape[1]:
+            m = torch.cat([m, torch.zeros(scores.shape[1] - m.shape[0], dtype=torch.bool, device=scores.device)])
+        scores.masked_fill_(m, -float("inf"))
+        return scores
+
+
+def translate_hf(key, text, direction="f2f"):
     tok, model = get_model(key)
     name = MODELS[key].lower()
     kwargs = {}
     if "nllb" in name:
-        tok.src_lang = "fon_Latn"; tok.tgt_lang = "fra_Latn"
-        bos = tok.convert_tokens_to_ids("fra_Latn")
+        if direction == "r2f":
+            tok.src_lang = "fra_Latn"; tok.tgt_lang = "fon_Latn"
+            bos = tok.convert_tokens_to_ids("fon_Latn")
+        else:
+            tok.src_lang = "fon_Latn"; tok.tgt_lang = "fra_Latn"
+            bos = tok.convert_tokens_to_ids("fra_Latn")
         if bos is not None and bos >= 0:
             kwargs["forced_bos_token_id"] = bos
+        kwargs["logits_processor"] = [_LatinOnlyProcessor(_latin_only_mask(tok))]
         enc = tok(text, return_tensors="pt", padding=True, truncation=True, max_length=256)
     elif "m2m100" in name:
         enc = tok(text, return_tensors="pt", padding=True, truncation=True, max_length=256)
@@ -49,16 +123,31 @@ def translate_hf(key, text):
     else:
         enc = tok(text, return_tensors="pt", padding=True, truncation=True, max_length=256)
     with torch.no_grad():
-        out = model.generate(**enc, max_new_tokens=160, do_sample=False, **kwargs)
+        out = model.generate(**enc, max_new_tokens=160, do_sample=False,
+                             no_repeat_ngram_size=3, repetition_penalty=1.2, **kwargs)
     return tok.decode(out[0], skip_special_tokens=True)
 
 
-def translate_google(text):
+def translate_google(text, direction="f2f"):
+    sl, tl = ("fon", "fr") if direction == "f2f" else ("fr", "fon")
     q = urllib.parse.quote(text)
-    url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=fon&tl=fr&dt=t&q={q}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    data = json.loads(urllib.request.urlopen(req, timeout=30).read())
-    return "".join(seg[0] for seg in data[0] if seg[0])
+    urls = [
+        f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl={sl}&tl={tl}&q={q}",
+        f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={sl}&tl={tl}&dt=t&q={q}",
+    ]
+    headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+    for url in urls:
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(url, headers=headers)
+                data = json.loads(urllib.request.urlopen(req, timeout=30).read())
+                if "clients5" in url:
+                    parts = [s if isinstance(s, str) else s[0] for s in data if s]
+                    return "".join(parts)
+                return "".join(seg[0] for seg in data[0] if seg[0])
+            except Exception:
+                time.sleep(1.5)
+    raise RuntimeError("google injoignable")
 
 
 @app.route("/")
@@ -68,12 +157,18 @@ def index():
 
 @app.route("/api/models")
 def models():
+    models = [
+        ("nllb-1.3b", "NLLB-200 1.3B (open, CC-BY-NC)", True),
+        ("nllb-600m", "NLLB-200 600M (open, CC-BY-NC, rapide)", True),
+        ("m2m100", "Masakhane M2M-100 418M (fine-tuné)", True),
+        ("nllb-ft", "NLLB-600M fine-tuné fon→fr (notre corpus 273k)", True),
+        ("nllb-ft-bi", "NLLB-600M fine-tuné BIDIRECTIONNEL fon↔fr", True),
+        ("nllb-ft-bi-v2", "NLLB-600M bidirectionnel v2 (corpus propre 125k)", True),
+        ("google", "Google Translate (endpoint gratuit)", False),  # directions fixées ci-dessous
+    ]
     return jsonify({"models": [
-        {"id": "nllb-1.3b", "label": "NLLB-200 1.3B (open, CC-BY-NC)", "local": True},
-        {"id": "nllb-600m", "label": "NLLB-200 600M (open, CC-BY-NC, rapide)", "local": True},
-        {"id": "m2m100", "label": "Masakhane M2M-100 418M (fine-tuné)", "local": True},
-        {"id": "nllb-ft", "label": "NLLB-600M fine-tuné fon→fr (notre corpus 273k)", "local": True},
-        {"id": "google", "label": "Google Translate (endpoint gratuit)", "local": False},
+        {"id": k, "label": lbl, "local": loc, "directions": MODEL_DIRECTIONS[k]}
+        for k, lbl, loc in models
     ]})
 
 
@@ -393,14 +488,20 @@ def translate():
     body = request.get_json(force=True)
     text = (body.get("text") or "").strip()
     key = body.get("model") or "nllb-600m"
+    direction = body.get("direction") or "f2f"
     if not text:
         return jsonify({"error": "texte vide"}), 400
     if key not in MODELS:
         return jsonify({"error": "modèle inconnu"}), 400
+    if direction not in ("f2f", "r2f"):
+        return jsonify({"error": "direction invalide"}), 400
+    if direction not in MODEL_DIRECTIONS.get(key, ["f2f"]):
+        return jsonify({"error": f"{key} ne supporte que fon→fr"}), 400
     t0 = time.time()
     try:
-        pred = translate_google(text) if key == "google" else translate_hf(key, text)
-        return jsonify({"pred": pred, "model": key, "sec": round(time.time() - t0, 2)})
+        pred = translate_google(text, direction) if key == "google" else translate_hf(key, text, direction)
+        return jsonify({"pred": pred, "model": key, "direction": direction,
+                        "sec": round(time.time() - t0, 2)})
     except Exception as e:
         return jsonify({"error": str(e)[:300]}), 500
 

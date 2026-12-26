@@ -1,0 +1,13 @@
+{
+  "id": "marius06/fongbe-nllb-ft-bi-13b",
+  "title": "fongbe-nllb-ft-bi-13b",
+  "code_file": "finetune_nllb_bi_13b.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
